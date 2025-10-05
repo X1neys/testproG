@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SmileSpots — Bacolod Border Example</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .map {
+      width: 100%;
+      height: 400px; /* default small map */
+      transition: all 0.5s ease;
+    }
+
+    /* EDITED: FULLSCREEN MAP STYLE */
+    .map.fullscreen {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw !important; /* full screen width */
+      height: 100vh !important; /* full screen height */
+      z-index: 9999;
+    }
+
+    .mask-layer {
+      pointer-events: none;
+    }
+
+    .toggle-map-btn {
+      margin-top: 10px;
+      padding: 8px 16px;
+      background: #0078d7;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .toggle-map-btn:hover {
+      background: #005fa3;
+    }
+
+    /* EDITED: DARK BACKDROP WHEN MAP IS FULLSCREEN */
+    body.map-expanded::before {
+      content: "";
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(0,0,0,0.6);
+      z-index: 9998;
+    }
+
+    /* optional: prevent scrolling page when fullscreen */
+    body.map-expanded {
+      overflow: hidden;
+    }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header class="header">
+    <div class="container">
+      <div class="logo">
+        <img src="SmileSpots.png" alt="SmileSpots Logo" class="logo-placeholder">
+      </div>
+      <nav class="nav">
+        <button class="nav-toggle" aria-label="Toggle navigation">
+          <i class="fas fa-bars"></i>
+        </button>
+        <ul class="nav-list">
+          <li><a href="#about" class="nav-link">ABOUT</a></li>
+          <li><a href="#faqs" class="nav-link">FAQS</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main -->
+  <main class="main">
+    <div class="container">
+      <div class="content-grid">
+        <section class="map-panel" aria-labelledby="map-title">
+          <h2 id="map-title" class="map-title">Current Map</h2>
+          <div class="map-container">
+            <div id="map" class="map" role="img" aria-label="Interactive map"></div>
+            <div class="map-loading" id="mapLoading">
+              <i class="fas fa-spinner fa-spin"></i> Loading map...
+            </div>
+          </div>
+          <div class="map-info">
+            <p class="locations-count">
+              Showing <span id="locationCount">6</span> Locations near your address
+            </p>
+            <!-- EDITED: BUTTON TO TOGGLE FULL MAP -->
+            <button class="toggle-map-btn" id="toggleMapBtn">
+              View Full Map
+            </button>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- Scripts -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <script>
+    // initialize map centered on Bacolod (approx)
+    var map = L.map('map').setView([10.676, 122.956], 12);
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+
+    // ----- BORDER + MASK -----
+    var placeholderBoundary = [
+      [10.60, 122.90],
+      [10.62, 122.95],
+      [10.65, 123.00],
+      [10.70, 123.03],
+      [10.74, 123.00],
+      [10.75, 122.95],
+      [10.75, 122.90],
+      [10.60, 122.90]
+    ];
+
+    var boundaryPolygon = L.polygon(placeholderBoundary, {
+      color: 'blue',
+      weight: 3,
+      fillOpacity: 0
+    }).addTo(map);
+
+    var worldCoords = [
+      [-90, -180],
+      [90, -180],
+      [90, 180],
+      [-90, 180]
+    ];
+
+    var mask = L.polygon([ worldCoords, placeholderBoundary ], {
+      stroke: false,
+      fillColor: 'rgba(255,255,255,0.8)',
+      fillOpacity: 0.8,
+      className: 'mask-layer'
+    }).addTo(map);
+
+    var boundaryBounds = boundaryPolygon.getBounds();
+    map.fitBounds(boundaryBounds);
+
+    map.setMaxBounds(boundaryBounds.pad(0.1));
+    map.on('drag', function() {
+      map.panInsideBounds(boundaryBounds, { animate: false });
+    });
+
+    var center = boundaryBounds.getCenter();
+    L.marker(center).addTo(map).bindPopup("Bacolod (approx)").openPopup();
+
+    // ----- TOGGLE FULL MAP -----
+    const toggleBtn = document.getElementById('toggleMapBtn');
+    const mapDiv = document.getElementById('map');
+    let expanded = false;
+
+    toggleBtn.addEventListener('click', () => {
+      expanded = !expanded;
+      if (expanded) {
+        document.body.classList.add("map-expanded"); // show backdrop + lock scroll
+        mapDiv.classList.add('fullscreen');
+        toggleBtn.innerText = "Exit Full Map";
+      } else {
+        document.body.classList.remove("map-expanded");
+        mapDiv.classList.remove('fullscreen');
+        toggleBtn.innerText = "View Full Map";
+      }
+      map.invalidateSize(); // refresh map rendering after resize
+    });
+  </script>
+
+  <script src="script.js"></script>
+</body>
+</html>

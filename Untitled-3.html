@@ -1,0 +1,178 @@
+// this is the original
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SmileSpots - Find Your Perfect Spot</title>
+
+<!-- CSS Dependencies -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<!-- Header -->
+<header class="header">
+    <div class="container">
+        <div class="logo">
+            <!-- TODO: Replace with actual SmileSpots logo -->
+            <img src="SmileSpots.png" alt="SmileSpots Logo" class="logo-placeholder">
+        </div>
+        
+        <nav class="nav">
+            <button class="nav-toggle" aria-label="Toggle navigation">
+                <i class="fas fa-bars"></i>
+            </button>
+            <ul class="nav-list">
+                <li><a href="#about" class="nav-link">ABOUT</a></li>
+                <li><a href="#faqs" class="nav-link">FAQS</a></li>
+            </ul>
+        </nav>
+    </div>
+</header>
+
+<!-- Main Content -->
+<main class="main">
+    <div class="container">
+        <div class="content-grid">
+            <!-- Left Panel - Search Form -->
+            <section class="search-panel" aria-labelledby="search-title">
+                <h1 id="search-title" class="search-title">Find your spot</h1>
+                
+                <button class="location-btn" id="locationBtn">
+                    <i class="fas fa-map-marker-alt"></i>
+                    Allow Location
+                </button>
+
+                <form class="search-form" role="search">
+                    <!-- Where Section -->
+                    <fieldset class="form-section">
+                        <legend class="section-title">Where</legend>
+                        <div class="form-row">
+                            <select class="form-select" id="spotType" aria-label="Spot type">
+                                <option value="">Any Type</option>
+                                <option value="restaurant">Restaurant</option>
+                                <option value="cafe">Cafe</option>
+                                <option value="bar">Bar</option>
+                                <option value="park">Park</option>
+                                <option value="museum">Museum</option>
+                            </select>
+                            
+                            <select class="form-select" id="distance" aria-label="Distance">
+                                <option value="">Distance</option>
+                                <option value="1">1 mile</option>
+                                <option value="5">5 miles</option>
+                                <option value="10">10 miles</option>
+                                <option value="25">25 miles</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-row">
+                            <select class="form-select" id="openNow" aria-label="Open now filter">
+                                <option value="">Open Now</option>
+                                <option value="yes">Open Now</option>
+                                <option value="no">Show All</option>
+                            </select>
+                        </div>
+                    </fieldset>
+
+                    <!-- What Section -->
+                    <fieldset class="form-section">
+                        <legend class="section-title">What</legend>
+                        <div class="form-row">
+                            <select class="form-select" id="priceRange" aria-label="Price range">
+                                <option value="">$ Any Price</option>
+                                <option value="1">$ Budget</option>
+                                <option value="2">$$ Moderate</option>
+                                <option value="3">$$$ Upscale</option>
+                                <option value="4">$$$$ Fine Dining</option>
+                            </select>
+                            
+                            <select class="form-select" id="amenities" aria-label="Amenities">
+                                <option value="">Amenities</option>
+                                <option value="wifi">Free WiFi</option>
+                                <option value="parking">Parking</option>
+                                <option value="outdoor">Outdoor Seating</option>
+                                <option value="delivery">Delivery</option>
+                                <option value="accessible">Wheelchair Accessible</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-row">
+                            <select class="form-select vibe-select" id="vibe" aria-label="Vibe">
+                                <option value="">★ Vibe</option>
+                                <option value="romantic">Romantic</option>
+                                <option value="family">Family Friendly</option>
+                                <option value="trendy">Trendy</option>
+                                <option value="quiet">Quiet</option>
+                                <option value="lively">Lively</option>
+                            </select>
+                        </div>
+                    </fieldset>
+
+                    <!-- Coordinates -->
+                    <fieldset class="form-section">
+                        <div class="form-row">
+                            <div class="coordinate-group">
+                                <label for="latitude" class="coordinate-label">Latitude</label>
+                                <input type="number" 
+                                        id="latitude" 
+                                        class="coordinate-input" 
+                                        step="any" 
+                                        placeholder="Enter latitude"
+                                        aria-describedby="lat-help">
+                            </div>
+                            
+                            <div class="coordinate-group">
+                                <label for="longitude" class="coordinate-label">Longitude</label>
+                                <input type="number" 
+                                        id="longitude" 
+                                        class="coordinate-input" 
+                                        step="any" 
+                                        placeholder="Enter longitude"
+                                        aria-describedby="lng-help">
+                            </div>
+                        </div>
+                        <div class="coordinate-help">
+                            <small id="lat-help">Optional: Specify exact location coordinates</small>
+                        </div>
+                    </fieldset>
+
+                    <button type="submit" class="search-btn">
+                        <i class="fas fa-search"></i>
+                        Search
+                    </button>
+                </form>
+            </section>
+
+            <!-- Right Panel - Map -->
+            <section class="map-panel" aria-labelledby="map-title">
+                <h2 id="map-title" class="map-title">Current Map</h2>
+                
+                <div class="map-container">
+                    <div id="map" class="map" role="img" aria-label="Interactive map showing nearby locations"></div>
+                    <div class="map-loading" id="mapLoading">
+                        <i class="fas fa-spinner fa-spin"></i>
+                        Loading map...
+                    </div>
+                </div>
+                
+                <div class="map-info">
+                    <p class="locations-count">Showing <span id="locationCount">6</span> Locations near your address</p>
+                    <button class="view-full-map-btn" id="viewFullMapBtn">
+                        View Full Map
+                    </button>
+                </div>
+            </section>
+        </div>
+    </div>
+</main>
+
+<!-- Scripts -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
